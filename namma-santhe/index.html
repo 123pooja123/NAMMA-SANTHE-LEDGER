@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#1a472a" />
+  <meta name="description" content="Namma-Santhe Ledger — Digital Khata for Village Market Vendors" />
+  <title>Namma-Santhe Ledger | ನಮ್ಮ ಸಂತೆ</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Kannada&family=Poppins:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="splash-logo">🛒</div>
+    <h1 class="splash-title">ನಮ್ಮ ಸಂತೆ</h1>
+    <p class="splash-sub">Namma-Santhe Ledger</p>
+    <div class="splash-loader"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app" class="app hidden">
+
+  <!-- TOP NAV -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">🛒</span>
+      <div>
+        <div class="topbar-title" id="topbar-title">ನಮ್ಮ ಸಂತೆ</div>
+        <div class="topbar-subtitle" id="topbar-subtitle">Namma-Santhe Ledger</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">EN / ಕನ್ನಡ</button>
+    </div>
+  </header>
+
+  <!-- PAGES -->
+  <main class="main-content">
+
+    <!-- ===== HOME PAGE ===== -->
+    <section id="page-home" class="page active">
+      <!-- Outstanding Banner -->
+      <div class="outstanding-banner">
+        <div class="outstanding-label" data-en="Total Pending Dues" data-kn="ಒಟ್ಟು ಬಾಕಿ">Total Pending Dues</div>
+        <div class="outstanding-amount" id="totalDues">₹0</div>
+        <div class="outstanding-sub" data-en="across all customers" data-kn="ಎಲ್ಲ ಗ್ರಾಹಕರ ಒಟ್ಟು">across all customers</div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="stats-row">
+        <div class="stat-card green">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value" id="todayCash">₹0</div>
+          <div class="stat-label" data-en="Today's Cash" data-kn="ಇಂದಿನ ನಗದು">Today's Cash</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">📋</div>
+          <div class="stat-value" id="todayUdari">₹0</div>
+          <div class="stat-label" data-en="Today's Udari" data-kn="ಇಂದಿನ ಉದಾರಿ">Today's Udari</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="customerCount">0</div>
+          <div class="stat-label" data-en="Customers" data-kn="ಗ್ರಾಹಕರು">Customers</div>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="quick-actions">
+        <button class="action-btn primary big" onclick="openModal('modal-add-transaction')">
+          <span class="btn-icon">➕</span>
+          <span data-en="Add Udari" data-kn="ಉದಾರಿ ಸೇರಿಸಿ">Add Udari</span>
+        </button>
+        <button class="action-btn success big" onclick="openModal('modal-payment')">
+          <span class="btn-icon">💸</span>
+          <span data-en="Receive Payment" data-kn="ಪಾವತಿ ಸ್ವೀಕರಿಸಿ">Receive Payment</span>
+        </button>
+      </div>
+
+      <!-- Customer List -->
+      <div class="section-header">
+        <h2 class="section-title" data-en="Customers" data-kn="ಗ್ರಾಹಕರು">Customers</h2>
+        <button class="icon-btn" onclick="openModal('modal-add-customer')" title="Add Customer">＋</button>
+      </div>
+
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search customer..." oninput="filterCustomers()" />
+      </div>
+
+      <div id="customerList" class="customer-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ===== LEDGER PAGE ===== -->
+    <section id="page-ledger" class="page">
+      <div class="page-header">
+        <h2 data-en="Full Ledger" data-kn="ಪೂರ್ಣ ಖಾತೆ">Full Ledger</h2>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="ledgerSearch" placeholder="Search transactions..." oninput="filterLedger()" />
+      </div>
+      <div id="ledgerList" class="ledger-list"></div>
+    </section>
+
+    <!-- ===== SUMMARY PAGE ===== -->
+    <section id="page-summary" class="page">
+      <div class="page-header">
+        <h2 data-en="Today's Report" data-kn="ಇಂದಿನ ವರದಿ">Today's Report</h2>
+        <div class="report-date" id="reportDate"></div>
+      </div>
+
+      <div class="summary-cards">
+        <div class="summary-card total-sales">
+          <div class="summary-icon">🏪</div>
+          <div class="summary-label" data-en="Total Sales" data-kn="ಒಟ್ಟು ಮಾರಾಟ">Total Sales</div>
+          <div class="summary-value" id="sumTotalSales">₹0</div>
+        </div>
+        <div class="summary-card cash-received">
+          <div class="summary-icon">💵</div>
+          <div class="summary-label" data-en="Cash Received" data-kn="ನಗದು ಸ್ವೀಕೃತ">Cash Received</div>
+          <div class="summary-value" id="sumCash">₹0</div>
+        </div>
+        <div class="summary-card pending-dues">
+          <div class="summary-icon">⏳</div>
+          <div class="summary-label" data-en="Pending Dues" data-kn="ಬಾಕಿ ಮೊತ್ತ">Pending Dues</div>
+          <div class="summary-value" id="sumPending">₹0</div>
+        </div>
+        <div class="summary-card transactions">
+          <div class="summary-icon">🧾</div>
+          <div class="summary-label" data-en="Transactions" data-kn="ವ್ಯವಹಾರಗಳು">Transactions</div>
+          <div class="summary-value" id="sumTransactions">0</div>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:1.5rem;">
+        <h3 data-en="Today's Transactions" data-kn="ಇಂದಿನ ವ್ಯವಹಾರಗಳು">Today's Transactions</h3>
+      </div>
+      <div id="todayTransList" class="ledger-list"></div>
+    </section>
+
+    <!-- ===== AI ASSISTANT PAGE ===== -->
+    <section id="page-ai" class="page">
+      <div class="page-header">
+        <h2 data-en="AI Assistant" data-kn="AI ಸಹಾಯಕ">AI Assistant</h2>
+        <p class="ai-tagline" data-en="Ask me anything about your ledger!" data-kn="ನಿಮ್ಮ ಖಾತೆ ಬಗ್ಗೆ ಕೇಳಿ!">Ask me anything about your ledger!</p>
+      </div>
+      <div class="chat-window" id="chatWindow">
+        <div class="chat-bubble bot">
+          <div class="bubble-text" id="welcomeMsg">ನಮಸ್ಕಾರ! 🙏 I'm your Namma-Santhe AI assistant. Ask me about your dues, customers, or how to use the app — in Kannada or English!</div>
+        </div>
+      </div>
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button class="suggestion-chip" onclick="askAI('Show me all customers with dues above ₹500')">Dues above ₹500</button>
+        <button class="suggestion-chip" onclick="askAI('What is my total earnings today?')">Today's earnings</button>
+        <button class="suggestion-chip" onclick="askAI('Who owes me the most money?')">Highest due</button>
+        <button class="suggestion-chip" onclick="askAI('ಇಂದು ಎಷ್ಟು ಮಾರಾಟ ಆಯಿತು?')">ಇಂದಿನ ಮಾರಾಟ</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Type or speak your question..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="mic-btn" id="micBtn" onclick="startVoice()" title="Voice Input">🎤</button>
+        <button class="send-btn" onclick="sendChat()">➤</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showPage('home',this)">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label" data-en="Home" data-kn="ಮುಖಪುಟ">Home</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('ledger',this)">
+      <span class="nav-icon">📒</span>
+      <span class="nav-label" data-en="Ledger" data-kn="ಖಾತೆ">Ledger</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('summary',this)">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label" data-en="Report" data-kn="ವರದಿ">Report</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('ai',this)">
+      <span class="nav-icon">🤖</span>
+      <span class="nav-label" data-en="AI Help" data-kn="AI ಸಹಾಯ">AI Help</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Add Customer Modal -->
+<div id="modal-add-customer" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-customer')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 data-en="Add Customer" data-kn="ಗ್ರಾಹಕರನ್ನು ಸೇರಿಸಿ">Add Customer</h3>
+      <button class="close-btn" onclick="closeModal('modal-add-customer')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label data-en="Customer Name" data-kn="ಗ್ರಾಹಕರ ಹೆಸರು">Customer Name</label>
+      <input type="text" id="newCustomerName" placeholder="e.g. Lakshmi Devi" class="form-input" />
+      <label data-en="Phone Number" data-kn="ಫೋನ್ ಸಂಖ್ಯೆ">Phone Number</label>
+      <input type="tel" id="newCustomerPhone" placeholder="e.g. 9876543210" class="form-input" maxlength="10" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-add-customer')" data-en="Cancel" data-kn="ರದ್ದು">Cancel</button>
+      <button class="btn-primary" onclick="addCustomer()" data-en="Add Customer" data-kn="ಸೇರಿಸಿ">Add Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Transaction Modal -->
+<div id="modal-add-transaction" class="modal-overlay" onclick="closeModalOutside(event,'modal-add-transaction')">
+  <div class="modal modal-large">
+    <div class="modal-header">
+      <h3 data-en="Add Udari (Credit)" data-kn="ಉದಾರಿ ಸೇರಿಸಿ">Add Udari (Credit)</h3>
+      <button class="close-btn" onclick="closeModal('modal-add-transaction')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label data-en="Select Customer" data-kn="ಗ್ರಾಹಕರನ್ನು ಆಯ್ಕೆ ಮಾಡಿ">Select Customer</label>
+      <select id="txnCustomer" class="form-input form-select">
+        <option value="">-- Select Customer --</option>
+      </select>
+      <label data-en="Amount (₹)" data-kn="ಮೊತ್ತ (₹)">Amount (₹)</label>
+      <div class="amount-display" id="txnAmountDisplay">₹0</div>
+      <!-- Numeric Keypad -->
+      <div class="numpad">
+        <button class="numpad-btn" onclick="numpadPress('7')">7</button>
+        <button class="numpad-btn" onclick="numpadPress('8')">8</button>
+        <button class="numpad-btn" onclick="numpadPress('9')">9</button>
+        <button class="numpad-btn" onclick="numpadPress('4')">4</button>
+        <button class="numpad-btn" onclick="numpadPress('5')">5</button>
+        <button class="numpad-btn" onclick="numpadPress('6')">6</button>
+        <button class="numpad-btn" onclick="numpadPress('1')">1</button>
+        <button class="numpad-btn" onclick="numpadPress('2')">2</button>
+        <button class="numpad-btn" onclick="numpadPress('3')">3</button>
+        <button class="numpad-btn" onclick="numpadPress('00')">00</button>
+        <button class="numpad-btn" onclick="numpadPress('0')">0</button>
+        <button class="numpad-btn del-btn" onclick="numpadDelete()">⌫</button>
+      </div>
+      <label data-en="Note (Optional)" data-kn="ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)">Note (Optional)</label>
+      <input type="text" id="txnNote" placeholder="e.g. Vegetables, Snacks..." class="form-input" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-add-transaction')" data-en="Cancel" data-kn="ರದ್ದು">Cancel</button>
+      <button class="btn-primary big-btn" onclick="addTransaction()" data-en="✓ Add Udari" data-kn="✓ ಉದಾರಿ ಸೇರಿಸಿ">✓ Add Udari</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="modal-payment" class="modal-overlay" onclick="closeModalOutside(event,'modal-payment')">
+  <div class="modal modal-large">
+    <div class="modal-header">
+      <h3 data-en="Receive Payment" data-kn="ಪಾವತಿ ಸ್ವೀಕರಿಸಿ">Receive Payment</h3>
+      <button class="close-btn" onclick="closeModal('modal-payment')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label data-en="Select Customer" data-kn="ಗ್ರಾಹಕರನ್ನು ಆಯ್ಕೆ ಮಾಡಿ">Select Customer</label>
+      <select id="payCustomer" class="form-input form-select" onchange="updatePayBalance()">
+        <option value="">-- Select Customer --</option>
+      </select>
+      <div class="due-badge" id="payDueBadge" style="display:none">
+        <span data-en="Outstanding:" data-kn="ಬಾಕಿ:">Outstanding:</span> <strong id="payDueAmt">₹0</strong>
+      </div>
+      <label data-en="Amount Paid (₹)" data-kn="ಪಾವತಿ ಮೊತ್ತ (₹)">Amount Paid (₹)</label>
+      <div class="amount-display" id="payAmountDisplay">₹0</div>
+      <div class="numpad">
+        <button class="numpad-btn" onclick="numpadPress2('7')">7</button>
+        <button class="numpad-btn" onclick="numpadPress2('8')">8</button>
+        <button class="numpad-btn" onclick="numpadPress2('9')">9</button>
+        <button class="numpad-btn" onclick="numpadPress2('4')">4</button>
+        <button class="numpad-btn" onclick="numpadPress2('5')">5</button>
+        <button class="numpad-btn" onclick="numpadPress2('6')">6</button>
+        <button class="numpad-btn" onclick="numpadPress2('1')">1</button>
+        <button class="numpad-btn" onclick="numpadPress2('2')">2</button>
+        <button class="numpad-btn" onclick="numpadPress2('3')">3</button>
+        <button class="numpad-btn" onclick="numpadPress2('00')">00</button>
+        <button class="numpad-btn" onclick="numpadPress2('0')">0</button>
+        <button class="numpad-btn del-btn" onclick="numpadDelete2()">⌫</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-payment')">Cancel</button>
+      <button class="btn-success big-btn" onclick="receivePayment()">✓ Confirm Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Detail Modal -->
+<div id="modal-customer-detail" class="modal-overlay" onclick="closeModalOutside(event,'modal-customer-detail')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="detailName">Customer</h3>
+      <button class="close-btn" onclick="closeModal('modal-customer-detail')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-due-row">
+        <div>
+          <div class="detail-label" data-en="Outstanding Due" data-kn="ಬಾಕಿ ಮೊತ್ತ">Outstanding Due</div>
+          <div class="detail-amount" id="detailDue">₹0</div>
+        </div>
+        <div>
+          <div class="detail-label" data-en="Phone" data-kn="ಫೋನ್">Phone</div>
+          <div class="detail-phone" id="detailPhone">—</div>
+        </div>
+      </div>
+      <div class="detail-actions">
+        <button class="btn-wa" id="waBtn" onclick="sendWhatsApp()">
+          <span>📱</span> <span data-en="WhatsApp Reminder" data-kn="WhatsApp ಜ್ಞಾಪನೆ">WhatsApp Reminder</span>
+        </button>
+      </div>
+      <div class="section-header">
+        <h4 data-en="Transaction History" data-kn="ವ್ಯವಹಾರ ಇತಿಹಾಸ">Transaction History</h4>
+      </div>
+      <div id="detailTxnList" class="detail-txn-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger-sm" onclick="deleteCustomer()" data-en="Delete Customer" data-kn="ಗ್ರಾಹಕರನ್ನು ಅಳಿಸಿ">Delete Customer</button>
+      <button class="btn-primary" onclick="closeModal('modal-customer-detail')" data-en="Close" data-kn="ಮುಚ್ಚಿ">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ai.js"></script>
+</body>
+</html>
